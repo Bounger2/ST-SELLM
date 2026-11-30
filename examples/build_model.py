@@ -1,4 +1,4 @@
-"""Assemble graph priors and the ST-SELLM chain, then run one forward pass.
+﻿"""Assemble graph priors and the ST-SELLM chain, then run one forward pass.
 
 The demo uses random tensors, so it checks the shapes of the released modules
 without requiring a dataset. Point `llm_path` to a local Hugging Face snapshot
@@ -29,7 +29,7 @@ def synthetic_priors():
     adj = (torch.rand(NODES, NODES) < 0.08).float()
     adj = ((adj + adj.T) > 0).float()
     hop = torch.full((NODES, NODES), 6, dtype=torch.long)
-    torch.fill_diagonal_(hop, 0)
+    hop.fill_diagonal_(0)
     lap = torch.randn(NODES, 12) * 0.05
     sem = torch.zeros(NODES, NODES)
     return adj, hop, lap, sem
@@ -50,11 +50,16 @@ def main() -> None:
     x = torch.randn(2, HISTORY, NODES)
     with torch.no_grad():
         y_hat = model(x, tod=torch.zeros(1, dtype=torch.long))
+    aux = None
     if isinstance(y_hat, tuple):
-        y_hat = y_hat[0]
-    print("input ", tuple(x.shape))
-    print("output", tuple(y_hat.shape))
+        y_hat, aux = y_hat
+    print("input  (batch, history, nodes):", tuple(x.shape))
+    print("output (batch, horizon, nodes):", tuple(y_hat.shape))
+    if aux is not None:
+        print("aux    (batch, nodes, horizon):", tuple(aux.shape))
 
 
 if __name__ == "__main__":
     main()
+
+

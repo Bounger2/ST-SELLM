@@ -1,4 +1,4 @@
-# ST-SELLM: Spatial-Temporal Augmented Large Language Model
+﻿# ST-SELLM: Spatial-Temporal Augmented Large Language Model
 
 Core implementation of **ST-SELLM**, a three-module chain that injects
 node-agnostic spatial context into a frozen language model for traffic flow
@@ -77,8 +77,8 @@ model = SELLM(
 
 x = torch.randn(2, 12, nodes)          # [batch, history, nodes]
 with torch.no_grad():
-    y_hat = model(x)                   # [batch, nodes, 12]
-print(y_hat.shape)
+    y_hat, aux = model(x)              # y: [batch, horizon, nodes]
+print(y_hat.shape, aux.shape)          # torch.Size([2, 12, 358]) ...
 ```
 
 See `examples/build_model.py` for a runnable version with shape checks.
@@ -100,3 +100,4 @@ version is available; a BibTeX entry will be added here.
 ## License
 
 MIT License (see `LICENSE`).
+
